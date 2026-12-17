@@ -1,0 +1,82 @@
+/* Подключение шрифта Inter */
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+/* Стили для группы ввода */
+.input-group label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.25rem;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Дополнительные стили для адаптивности */
+@media (max-width: 768px) {
+    .input-group input {
+        font-size: 16px; /* Предотвращает зум на iOS */
+    }
+}
+
+/* Анимация появления результатов */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#resultsContainer,
+#conclusionContainer {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Стили для таблицы */
+table {
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+table thead tr {
+    background-color: #f9fafb;
+}
+
+table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+/* Стили для кнопок */
+button {
+    transition: all 0.2s ease;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* Стили для бейджей интерпретации */
+.inline-flex {
+    white-space: normal;
+    text-align: left;
+    line-height: 1.4;
+}

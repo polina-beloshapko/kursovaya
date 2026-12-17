@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор личного бюджета</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #6a3093 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #2c3e50;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 2.2rem; margin-bottom: 8px; }
+  header p { opacity: 0.9; }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  }
+  .card h2 {
+    color: #1e3c72;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #eef2f7;
+    padding-bottom: 8px;
+  }
+
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  label { font-weight: 600; min-width: 160px; }
+  input[type="number"], input[type="text"], select {
+    padding: 10px 12px;
+    border: 2px solid #e1e8ef;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color .2s;
+    flex: 1;
+    min-width: 140px;
+  }
+  input:focus, select:focus { outline: none; border-color: #2a5298; }
+
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .1s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .btn-primary { background: linear-gradient(135deg, #2a5298, #1e3c72); color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #11998e, #38ef7d); color: #fff; }
+  .btn-danger  { background: linear-gradient(135deg, #eb3349, #f45c43); color: #fff; }
+  .btn-secondary { background: #eef2f7; color: #2c3e50; }
+  .btn-warning { background: linear-gradient(135deg, #f39c12, #e67e22); color: #fff; }
+
+  .category-item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #f7f9fc;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .category-item input { flex: 1; }
+  .category-item .color-dot {
+    width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+  }
+  .category-item .remove-btn {
+    background: transparent; border: none; color: #eb3349;
+    font-size: 1.3rem; cursor: pointer; padding: 0 6px;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .result-box {
+    background: linear-gradient(135deg, #f7f9fc, #eef2f7);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    border-left: 4px solid #2a5298;
+  }
+  .result-box .label { font-size: 0.85rem; color: #6c7a89; margin-bottom: 6px; }
+  .result-box .value { font-size: 1.5rem; font-weight: 700; color: #1e3c72; }
+  .result-box.negative .value { color: #eb3349; }
+  .result-box.positive .value { color: #11998e; }
+
+  .structure-list { list-style: none; }
+  .structure-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eef2f7;
+  }
+  .structure-list li:last-child { border-bottom: none; }
+  .bar-container {
+    flex: 1;
+    height: 10px;
+    background: #eef2f7;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 5px; transition: width .5s; }
+  .percent { min-width: 55px; text-align: right; font-weight: 600; }
+
+  .recommendation {
+    padding: 16px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #fff9e6, #fff3cd);
+    border-left: 4px solid #f39c12;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .recommendation.good { background: linear-gradient(135deg, #e8f8f5, #d1f2eb); border-color: #11998e; }
+  .recommendation.bad  { background: linear-gradient(135deg, #fdecea, #fadbd8); border-color: #eb3349; }
+
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 768px) { .charts-row { grid-template-columns: 1fr; } }
+  canvas { max-width: 100%; display: block; margin: 0 auto; }
+
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: #f7f9fc;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .history-item .info { flex: 1; }
+  .history-item .info strong { color: #1e3c72; }
+  .history-item .actions { display: flex; gap: 6px; }
+  .history-item .actions button { padding: 6px 10px; font-size: 0.85rem; }
+
+  .compare-selects { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .compare-selects select { flex: 1; min-width: 200px; }
+
+  .empty-state { text-align: center; color: #6c7a89; padding: 20px; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>💰 Калькулятор личного бюджета</h1>
+    <p>Планируйте доходы, контролируйте расходы, принимайте решения</p>
+  </header>
+
+  <!-- ВВОД -->
+  <div class="card">
+    <h2>📊 Ввод данных</h2>
+    <div class="row">
+      <label for="monthName">Месяц:</label>
+      <input type="text" id="monthName" placeholder="Например, Декабрь 2026">
+    </div>
+    <div class="row">
+      <label for="income">Ежемесячный доход, ₽:</label>
+      <input type="number" id="income" min="0" step="100" placeholder="100000">
+    </div>
+
+    <h3 style="margin: 18px 0 10px; color:#1e3c72;">Расходы по категориям</h3>
+    <div id="categories"></div>
+
+    <div class="row" style="margin-top:10px;">
+      <input type="text" id="newCatName" placeholder="Название категории">
+      <input type="number" id="newCatAmount" min="0" step="100" placeholder="Сумма">
+      <button class="btn btn-primary" id="addCatBtn">+ Добавить категорию</button>
+    </div>
+
+    <div class="row" style="margin-top: 20px; justify-content: flex-end;">
+      <button class="btn btn-secondary" id="resetBtn">Очистить</button>
+      <button class="btn btn-success" id="calcBtn">Рассчитать и сохранить</button>
+    </div>
+  </div>
+
+  <!-- РЕЗУЛЬТАТЫ -->
+  <div class="card" id="resultsCard" style="display:none;">
+    <h2>📈 Результаты расчёта</h2>
+    <div class="results-grid" id="resultsGrid"></div>
+
+    <h3 style="margin: 10px 0; color:#1e3c72;">Структура расходов</h3>
+    <ul class="structure-list" id="structureList"></ul>
+
+    <h3 style="margin: 20px 0 10px; color:#1e3c72;">💡 Финансовая рекомендация</h3>
+    <div class="recommendation" id="recommendation"></div>
+  </div>
+
+  <!-- ДИАГРАММЫ -->
+  <div class="card" id="chartsCard" style="display:none;">
+    <h2>🥧 Диаграмма расходов</h2>
+    <div class="charts-row">
+      <div>
+        <h3 style="text-align:center; color:#6c7a89; margin-bottom:10px;">Круговая</h3>
+        <canvas id="pieChart" width="320" height="320"></canvas>
+      </div>
+      <div>
+        <h3 style="text-align:center; color:#6c7a89; margin-bottom:10px;">Столбчатая</h3>
+        <canvas id="barChart" width="420" height="320"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИСТОРИЯ -->
+  <div class="card">
+    <h2>📚 История расчётов</h2>
+    <div id="historyList"></div>
+    <div style="margin-top: 16px; text-align: center;">
+      <button class="btn btn-warning" id="clearAllBtn">Очистить всю историю</button>
+    </div>
+  </div>
+
+  <!-- СРАВНЕНИЕ -->
+  <div class="card">
+    <h2>⚖️ Сравнение двух месяцев</h2>
+    <div class="compare-selects">
+      <select id="compare1"><option value="">— Выберите месяц 1 —</option></select>
+      <select id="compare2"><option value="">— Выберите месяц 2 —</option></select>
+    </div>
+    <button class="btn btn-primary" id="compareBtn">Сравнить</button>
+    <div id="compareResult" style="margin-top:16px;"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
